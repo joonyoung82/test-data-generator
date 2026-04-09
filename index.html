@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test Data Generator | QA Tools</title>
+  <meta name="description" content="Generate realistic test data and edge cases for QA testing. No API key required.">
+  <meta name="author" content="Joon Lee">
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css?family=EB+Garamond:600,700|Quattrocento+Sans:400,700" rel="stylesheet">
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="https://joonyoung82.github.io/" class="nav-back">Portfolio</a>
+      <span class="nav-title">Test Data Generator</span>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <span id="themeIcon"></span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- HEADER -->
+    <header class="app-header">
+      <h1>Test Data Generator</h1>
+      <p class="subtitle">Realistic test data &amp; edge cases for QA testing</p>
+    </header>
+
+    <!-- MODE TOGGLE -->
+    <section class="card mode-card">
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="modeStandard" data-mode="standard">Standard</button>
+        <button class="mode-btn" id="modeEdge" data-mode="edge">Edge Cases</button>
+      </div>
+      <p class="mode-desc" id="modeDesc">Generate realistic, properly formatted test data.</p>
+    </section>
+
+    <!-- CONFIGURATION -->
+    <section class="card">
+      <div class="config-header">
+        <label class="input-label">Data Fields</label>
+        <button class="select-all-btn" id="selectAllFields">Select All</button>
+      </div>
+
+      <div class="checkbox-grid" id="fieldCheckboxes">
+        <label class="checkbox-label"><input type="checkbox" value="firstName" checked> First Name</label>
+        <label class="checkbox-label"><input type="checkbox" value="lastName" checked> Last Name</label>
+        <label class="checkbox-label"><input type="checkbox" value="age"> Age</label>
+        <label class="checkbox-label"><input type="checkbox" value="email" checked> Email</label>
+        <label class="checkbox-label"><input type="checkbox" value="phone" checked> Phone</label>
+        <label class="checkbox-label"><input type="checkbox" value="address"> Address</label>
+        <label class="checkbox-label"><input type="checkbox" value="date"> Date</label>
+        <label class="checkbox-label"><input type="checkbox" value="uuid"> UUID</label>
+        <label class="checkbox-label"><input type="checkbox" value="integer"> Integer</label>
+        <label class="checkbox-label"><input type="checkbox" value="boolean"> Boolean</label>
+        <label class="checkbox-label"><input type="checkbox" value="url"> URL</label>
+        <label class="checkbox-label"><input type="checkbox" value="ip"> IP Address</label>
+        <label class="checkbox-label"><input type="checkbox" value="password"> Password</label>
+        <label class="checkbox-label"><input type="checkbox" value="creditCard"> Credit Card</label>
+        <label class="checkbox-label"><input type="checkbox" value="company"> Company</label>
+        <label class="checkbox-label"><input type="checkbox" value="color"> Color (Hex)</label>
+        <label class="checkbox-label"><input type="checkbox" value="text"> Lorem Ipsum</label>
+      </div>
+
+      <div class="config-row">
+        <div class="field-group">
+          <label for="recordCount">Number of Records</label>
+          <input type="number" id="recordCount" value="10" min="1" max="500">
+        </div>
+        <div class="field-group">
+          <label for="outputFormat">Output Format</label>
+          <select id="outputFormat">
+            <option value="json">JSON</option>
+            <option value="csv">CSV</option>
+            <option value="text">Plain Text</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn--primary" id="generateBtn">Generate Data</button>
+    </section>
+
+    <!-- OUTPUT -->
+    <section class="card output-section" id="outputSection">
+      <div class="output-header">
+        <h2 id="outputTitle">Generated Data</h2>
+        <div class="output-actions">
+          <button class="btn btn--small btn--accent" id="downloadBtn">Download</button>
+          <button class="btn btn--small" id="copyBtn">Copy</button>
+          <button class="btn btn--small btn--ghost" id="clearBtn">Clear</button>
+        </div>
+      </div>
+      <div class="output-stats" id="outputStats"></div>
+      <div class="output-body mono" id="outputBody"></div>
+      <div class="copy-toast" id="copyToast">Copied!</div>
+    </section>
+
+    <!-- EDGE CASE REFERENCE -->
+    <section class="card reference-card" id="referenceCard">
+      <details>
+        <summary class="reference-toggle">Edge Case Reference Guide</summary>
+        <div class="reference-body">
+          <div class="ref-group">
+            <h3>SQL Injection</h3>
+            <p>Tests for unescaped SQL queries. Includes UNION, DROP, comment injection, and boolean-based patterns.</p>
+          </div>
+          <div class="ref-group">
+            <h3>XSS Payloads</h3>
+            <p>Tests for cross-site scripting via script tags, event handlers, SVG, and javascript: URIs.</p>
+          </div>
+          <div class="ref-group">
+            <h3>Unicode &amp; Encoding</h3>
+            <p>Tests string handling with emoji, CJK characters, RTL text (Arabic/Hebrew), accented names, and Zalgo text.</p>
+          </div>
+          <div class="ref-group">
+            <h3>Boundary Values</h3>
+            <p>Tests limits with empty strings, MAX_INT, negative values, extremely long strings, and null/undefined literals.</p>
+          </div>
+        </div>
+      </details>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Built by <a href="https://joonyoung82.github.io/" target="_blank">Joon Lee</a></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
