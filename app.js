@@ -40,6 +40,7 @@ document.getElementById('modeStandard').addEventListener('click', function () {
   modeDesc.textContent = 'Generate realistic, properly formatted test data.';
   generateBtn.classList.remove('edge-mode');
   generateBtn.querySelector('#generateText') && (document.getElementById('generateText').textContent = 'Generate Data');
+  if (typeof savePrefs === 'function') savePrefs();
 });
 
 document.getElementById('modeEdge').addEventListener('click', function () {
@@ -48,6 +49,7 @@ document.getElementById('modeEdge').addEventListener('click', function () {
   document.getElementById('modeStandard').classList.remove('active');
   modeDesc.textContent = 'Generate intentionally problematic data: SQL injection, XSS, unicode, boundary values, and more.';
   generateBtn.classList.add('edge-mode');
+  if (typeof savePrefs === 'function') savePrefs();
 });
 
 /* ============================================================
@@ -275,7 +277,13 @@ var standardGen = {
     var chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*';
     var len = randInt(8, 20);
     var pw = '';
-    for (var i = 0; i < len; i++) pw += chars[Math.floor(Math.random() * chars.length)];
+    if (window.crypto && window.crypto.getRandomValues) {
+      var values = new Uint32Array(len);
+      window.crypto.getRandomValues(values);
+      for (var i = 0; i < len; i++) pw += chars[values[i] % chars.length];
+    } else {
+      for (var j = 0; j < len; j++) pw += chars[Math.floor(Math.random() * chars.length)];
+    }
     return pw;
   },
   creditCard: function () {
@@ -408,7 +416,7 @@ generateBtn.addEventListener('click', function () {
   });
 
   if (selectedFields.length === 0) {
-    alert('Please select at least one data field.');
+    showToast('Please select at least one data field');
     return;
   }
 
@@ -451,6 +459,7 @@ function toCSV(data, fields) {
       var v = row[h];
       if (v === null || v === undefined) return '""';
       var s = String(v).replace(/"/g, '""');
+      s = s.replace(/\r\n|\r|\n/g, ' ');
       return '"' + s + '"';
     });
     lines.push(vals.join(','));
@@ -476,8 +485,32 @@ function toText(data, fields) {
    ============================================================ */
 document.getElementById('copyBtn').addEventListener('click', function () {
   if (!generatedOutput) return;
-  navigator.clipboard.writeText(generatedOutput).then(function () { showToast('Copied!'); });
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(generatedOutput).then(function () {
+      showToast('Copied!');
+    }).catch(function () {
+      fallbackCopy(generatedOutput);
+    });
+  } else {
+    fallbackCopy(generatedOutput);
+  }
 });
+
+function fallbackCopy(text) {
+  var textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    document.execCommand('copy');
+    showToast('Copied!');
+  } catch (e) {
+    showToast('Copy failed — please copy manually');
+  }
+  document.body.removeChild(textarea);
+}
 
 document.getElementById('downloadBtn').addEventListener('click', function () {
   if (!generatedOutput) return;
@@ -486,8 +519,9 @@ document.getElementById('downloadBtn').addEventListener('click', function () {
   var type = format === 'json' ? 'application/json' : format === 'csv' ? 'text/csv' : 'text/plain';
   var blob = new Blob([generatedOutput], { type: type + ';charset=utf-8;' });
   var link = document.createElement('a');
+  var ts = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
   link.href = URL.createObjectURL(blob);
-  link.download = 'test-data.' + ext;
+  link.download = 'test-data-' + ts + '.' + ext;
   link.click();
   URL.revokeObjectURL(link.href);
   showToast('Downloaded!');
@@ -503,9 +537,79 @@ document.getElementById('clearBtn').addEventListener('click', function () {
 /* ============================================================
    HELPERS
    ============================================================ */
+var toastTimer;
 function showToast(msg) {
   var toast = document.getElementById('copyToast');
+  clearTimeout(toastTimer);
   toast.textContent = msg;
   toast.classList.add('is-visible');
-  setTimeout(function () { toast.classList.remove('is-visible'); }, 1500);
+  toastTimer = setTimeout(function () { toast.classList.remove('is-visible'); }, 1500);
 }
+
+/* ============================================================
+   PREFERENCES (persist user selections in localStorage)
+   ============================================================ */
+function savePrefs() {
+  try {
+    var checkboxes = document.querySelectorAll('#fieldCheckboxes input[type="checkbox"]');
+    var fields = [];
+    checkboxes.forEach(function (cb) { if (cb.checked) fields.push(cb.value); });
+    var prefs = {
+      fields: fields,
+      count: document.getElementById('recordCount').value,
+      format: document.getElementById('outputFormat').value,
+      mode: currentMode
+    };
+    localStorage.setItem('tdg-prefs', JSON.stringify(prefs));
+  } catch (e) { /* localStorage unavailable */ }
+}
+
+function loadPrefs() {
+  try {
+    var raw = localStorage.getItem('tdg-prefs');
+    if (!raw) return;
+    var prefs = JSON.parse(raw);
+
+    if (prefs.fields) {
+      var checkboxes = document.querySelectorAll('#fieldCheckboxes input[type="checkbox"]');
+      checkboxes.forEach(function (cb) {
+        cb.checked = prefs.fields.indexOf(cb.value) !== -1;
+      });
+    }
+    if (prefs.count) document.getElementById('recordCount').value = prefs.count;
+    if (prefs.format) document.getElementById('outputFormat').value = prefs.format;
+    if (prefs.mode === 'edge') document.getElementById('modeEdge').click();
+  } catch (e) { /* localStorage unavailable or corrupt */ }
+}
+
+loadPrefs();
+
+// Save prefs on any config change
+document.getElementById('recordCount').addEventListener('change', savePrefs);
+document.getElementById('outputFormat').addEventListener('change', savePrefs);
+document.querySelectorAll('#fieldCheckboxes input[type="checkbox"]').forEach(function (cb) {
+  cb.addEventListener('change', savePrefs);
+});
+
+/* ============================================================
+   URL PARAMETERS (shareable configurations)
+   ============================================================ */
+(function applyUrlParams() {
+  var params = new URLSearchParams(window.location.search);
+  if (params.has('fields')) {
+    var fields = params.get('fields').split(',');
+    var checkboxes = document.querySelectorAll('#fieldCheckboxes input[type="checkbox"]');
+    checkboxes.forEach(function (cb) {
+      cb.checked = fields.indexOf(cb.value) !== -1;
+    });
+  }
+  if (params.has('count')) {
+    var c = parseInt(params.get('count'), 10);
+    if (c >= 1 && c <= 500) document.getElementById('recordCount').value = c;
+  }
+  if (params.has('format')) {
+    var f = params.get('format');
+    if (['json', 'csv', 'text'].indexOf(f) !== -1) document.getElementById('outputFormat').value = f;
+  }
+  if (params.get('mode') === 'edge') document.getElementById('modeEdge').click();
+})();

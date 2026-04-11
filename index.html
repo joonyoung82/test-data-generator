@@ -33,8 +33,8 @@
     <!-- MODE TOGGLE -->
     <section class="card mode-card">
       <div class="mode-toggle">
-        <button class="mode-btn active" id="modeStandard" data-mode="standard">Standard</button>
-        <button class="mode-btn" id="modeEdge" data-mode="edge">Edge Cases</button>
+        <button class="mode-btn active" id="modeStandard" data-mode="standard" aria-label="Standard data mode">Standard</button>
+        <button class="mode-btn" id="modeEdge" data-mode="edge" aria-label="Edge case data mode">Edge Cases</button>
       </div>
       <p class="mode-desc" id="modeDesc">Generate realistic, properly formatted test data.</p>
     </section>
@@ -81,7 +81,7 @@
         </div>
       </div>
 
-      <button class="btn btn--primary" id="generateBtn">Generate Data</button>
+      <button class="btn btn--primary" id="generateBtn" aria-label="Generate test data">Generate Data</button>
     </section>
 
     <!-- OUTPUT -->
@@ -89,14 +89,14 @@
       <div class="output-header">
         <h2 id="outputTitle">Generated Data</h2>
         <div class="output-actions">
-          <button class="btn btn--small btn--accent" id="downloadBtn">Download</button>
-          <button class="btn btn--small" id="copyBtn">Copy</button>
-          <button class="btn btn--small btn--ghost" id="clearBtn">Clear</button>
+          <button class="btn btn--small btn--accent" id="downloadBtn" aria-label="Download generated data">Download</button>
+          <button class="btn btn--small" id="copyBtn" aria-label="Copy to clipboard">Copy</button>
+          <button class="btn btn--small btn--ghost" id="clearBtn" aria-label="Clear output">Clear</button>
         </div>
       </div>
       <div class="output-stats" id="outputStats"></div>
       <div class="output-body mono" id="outputBody"></div>
-      <div class="copy-toast" id="copyToast">Copied!</div>
+      <div class="copy-toast" id="copyToast" role="alert" aria-live="assertive">Copied!</div>
     </section>
 
     <!-- EDGE CASE REFERENCE -->
